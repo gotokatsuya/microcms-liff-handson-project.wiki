@@ -34,11 +34,15 @@ GAE には Standard Environment / Flexible Environment があり、サービス�
 
 ### Standard Environment
 
-WIP
++ ランタイム環境
+  + Google 内部サービスでカスタム コンテナが稼働
+
 
 ### Flexible Environment
 
-WIP
++ ランタイム環境
+  + Compute Engine VM で Docker コンテナが稼働
+
 
 ## バージョニング
 
