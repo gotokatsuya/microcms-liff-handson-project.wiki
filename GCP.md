@@ -2,6 +2,10 @@
 
 hoge
 
-# 2nd
+# GCP を使う理由
 
-hhuga
+WIP
+
+# 今回使用する主なコンポーネント
+
++ Google App Engine
