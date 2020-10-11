@@ -34,3 +34,11 @@ WIP
 ### Flexible Environment
 
 WIP
+
+## バージョニング
+
+WIP
+
+## 複数の種類のデプロイ
+
+WIP
