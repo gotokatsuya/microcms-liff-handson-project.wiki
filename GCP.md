@@ -21,4 +21,16 @@ WIP
 
 ## GAE を使う利点
 
-+ 
++ スケールアウト・スケールイン
+
+## 2種類の GAE
+
+GAE には Standard Environment / Flexible Environment があり、サービスの要件や環境によって使い分けることが出来る
+
+### Standard Environment
+
+WIP
+
+### Flexible Environment
+
+WIP
