@@ -21,8 +21,8 @@ LINE Front-end Framework（LIFF）は、LINEが提供するウェブアプリの
 3. Microcmsのデータを表示することができる
 
 
-<img width="300" src="https://user-images.githubusercontent.com/5179593/95741474-46c1d500-0cc9-11eb-9f8e-041b2126f142.png" />
-<img width="300" src="https://user-images.githubusercontent.com/5179593/95741491-4cb7b600-0cc9-11eb-914f-a42605500f1c.png" />
+<img width="400" src="https://user-images.githubusercontent.com/5179593/95741474-46c1d500-0cc9-11eb-9f8e-041b2126f142.png" />
+<img width="400" src="https://user-images.githubusercontent.com/5179593/95741491-4cb7b600-0cc9-11eb-914f-a42605500f1c.png" />
 
 
 # 開発環境の構築
@@ -35,17 +35,11 @@ LINE Front-end Framework（LIFF）は、LINEが提供するウェブアプリの
 
 https://developers.line.biz/ja/docs/liff/getting-started/
 
-### コードについて
-
-最終的なアウトプットをGithubに上げています。全体的なコードを確認したい方はクローンしておいてください。
-
-```
-$ git clone git@github.com:gotokatsuya/microcms-liff-handson-project.git
-```
-
 ## Nuxt.js * Typescriptの環境をセットアップする
 
 ### 作業用フォルダの作成とnpmの初期設定
+
+今回はクローンしたコードがあるので不要ですが、初期設定を記載しておきます。
 
 ```
 $ mkdir microcms-liff-handson-project
@@ -600,18 +594,64 @@ plugins: [
 ]
 ```
 
+# GAEにデプロイする
+
+## デプロイ用の設定ファイルを作成する
+
+```
+$ vim app.yaml
+```
+
+```yaml
+runtime: nodejs12
+
+service: default
+
+instance_class: F2
+
+automatic_scaling:
+  min_instances: 0
+
+handlers:
+  - url: /_nuxt
+    static_dir: .nuxt/dist/client
+    secure: always
+
+  - url: /(.*\.(gif|png|jpg|ico|txt))$
+    static_files: static/\1
+    upload: static/.*\.(gif|png|jpg|ico|txt)$
+    secure: always
+
+  - url: /.*
+    script: auto
+    secure: always
+
+env_variables:
+  HOST: '0.0.0.0'
+  NODE_ENV: 'production'
+```
+
+## ビルド＆デプロイする
+
+```
+$ npm install
+$ npm run build
+$ gcloud app deploy app.yaml
+```
 
 # LIFFアプリをチャネルに追加する
 
 LINE Developersコンソールで、LIFFアプリを追加するLINEログインのチャネルを選択し、［LIFF］タブをクリックして、［追加］をクリックします。
 今回の設定は以下のようにしました。
 
-<img width="300" alt="スクリーンショット 2020-10-12 20 41 05" src="https://user-images.githubusercontent.com/5179593/95742914-c94b9400-0ccb-11eb-8add-ad6298e38f94.png">
+<img width="400" alt="スクリーンショット 2020-10-12 20 41 05" src="https://user-images.githubusercontent.com/5179593/95742914-c94b9400-0ccb-11eb-8add-ad6298e38f94.png">
 
-<img width="300" alt="スクリーンショット 2020-10-12 20 41 24" src="https://user-images.githubusercontent.com/5179593/95742909-c81a6700-0ccb-11eb-8ff7-fe187e946e86.png">
+<img width="400" alt="スクリーンショット 2020-10-12 20 41 24" src="https://user-images.githubusercontent.com/5179593/95742909-c81a6700-0ccb-11eb-8ff7-fe187e946e86.png">
 
-
-* LIFFアプリをチャネルに追加する https://developers.line.biz/ja/docs/liff/registering-liff-apps/#registering-liff-app
+  
+  
+* LIFFアプリをチャネルに追加する  
+https://developers.line.biz/ja/docs/liff/registering-liff-apps/#registering-liff-app
 
 ## nuxt.config.js の `env`に`liffId`を追加する
 
