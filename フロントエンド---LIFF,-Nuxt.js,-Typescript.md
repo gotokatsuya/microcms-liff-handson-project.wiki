@@ -10,7 +10,7 @@ LINE Front-end Framework（LIFF）は、LINEが提供するウェブアプリの
 
 ## LIFFの可能性
 
-- アプリをインストールが不要
+- アプリのインストールが不要
 - チャットでUX強化
 
 
