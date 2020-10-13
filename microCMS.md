@@ -26,17 +26,33 @@ ref: https://microcms.io/blog/getting-started/
 
 # microCMSの設定
 ## サービスの作成
+#### サービスの情報を作成します。サービス名は、固有な名前にする必要があるので、変更してください。
+
 <img width="896" alt="管理画面 - microCMS 2020-10-11 00-16-45" src="https://user-images.githubusercontent.com/8898432/95677623-ac4a8e80-0c01-11eb-8950-27245d72d65f.png">
+
+#### そのままクリックしてください。
+
 <img width="894" alt="管理画面 - microCMS 2020-10-11 00-18-11" src="https://user-images.githubusercontent.com/8898432/95677621-abb1f800-0c01-11eb-95e5-07e5db0a1bca.png">
 
 ## APIの作成
+#### API名は「メッセージ」、エンドポイントは「ポスト」にしてください。
 <img width="832" alt="管理画面 - microCMS 2020-10-11 00-26-48" src="https://user-images.githubusercontent.com/8898432/95677620-ab196180-0c01-11eb-9819-357b7b31afd9.png">
+
+#### リスト形式を選択してください。
 <img width="829" alt="管理画面 - microCMS 2020-10-11 00-27-47" src="https://user-images.githubusercontent.com/8898432/95677615-a785da80-0c01-11eb-906b-a3a9289b89a2.png">
+
+#### APIスキーマを入力します。「text」「userName」「userPictureUrl」を入力します。
 <img width="833" alt="管理画面 - microCMS 2020-10-11 00-53-12" src="https://user-images.githubusercontent.com/8898432/95677618-a94f9e00-0c01-11eb-8e8b-6a1ba0797572.png">
 
 ## APIキーの発行
+#### POSTリクエストを許可します。
+今回はPOSTのみ利用します。
 
 <img width="827" alt="管理画面 - microCMS 2020-10-11 00-55-10" src="https://user-images.githubusercontent.com/8898432/95677616-a8b70780-0c01-11eb-9e97-e53f4a05a44d.png">
+
+#### 書き込み用のAPI KEYを発行します。
+あとで利用するため、X-API-KEY, X-WRITE-API-KEYをコピーしておきます。
+
 <img width="1029" alt="管理画面 - microCMS 2020-10-11 00-56-18" src="https://user-images.githubusercontent.com/8898432/95677614-a5238080-0c01-11eb-80d9-c2f6c825496c.png">
 
 # お試し
@@ -49,7 +65,8 @@ curlで実際にデータを追加できるか試してみます。
 # 実装について
 ## 環境変数の反映
 
-api/app-secret-env.yaml.sample をコピーして api/app-secret-env.yaml を作ります。
+機密な情報を保持するファイルの設定します。
+api/app-secret-env.yaml.sample をコピーして api/app-secret-env.yaml を作成します。
 X-API-KEY を MICRO_CMS_READ_API_KEY に、X-WRITE-API-KEY を MICRO_CMS_WRITE_API_KEY に貼り付けます。
 
 ```yaml:api/app-secret-env.yaml.sample
@@ -59,12 +76,55 @@ X-API-KEY を MICRO_CMS_READ_API_KEY に、X-WRITE-API-KEY を MICRO_CMS_WRITE_A
 
 ## 実装について
 
-サーバーサイドは様々な言語で実装することができるので、curlのみの紹介にします。
+サーバーサイドは様々な言語で実装することができるので、curlと一緒に紹介にします。
 
 <img src=https://user-images.githubusercontent.com/8898432/95680775-e4a89780-0c16-11eb-954f-8cc2baad0968.png width=600px>
 
+### APIサーバー
+`api/app.rb` に以下のコードを追記します。
+
+```ruby
+require 'json'
+require 'sinatra'
+require 'sinatra/reloader' if development?
+require 'sinatra/json'
+require './liff_profile'
+require './micro_cms'
+
+# コンテンツ一覧の取得
+get '/api/content' do
+  data = MicroCms.new.get_contents(offset: params[:offset] || 0, limit: params[:limit] || 50)
+  json data
+end
+
+post '/api/content' do
+  params = JSON.parse request.body.read
+
+  autholization = request.env['HTTP_AUTHORIZATION']
+  access_token = Hash[*autholization.split(' ')]['Bearer']
+  user_info = LiffProfile.new(access_token).get_profile
+
+  id, error_message = MicroCms.new.create_content(user_name: user_info['displayName'], user_picture_url: user_info['pictureUrl'], text: params['text'])
+
+  if id
+    data = {
+      id: id,
+      userName: user_info['displayName'],
+      userPictureUrl: user_info['pictureUrl'],
+      text: params['text']
+    }
+    json data
+  else
+    data = { error_message: error_message }
+    status 400
+    json data
+  end
+end
+```
+
 ### APIサーバー <-> LINEについて
-#### ユーザープロフィールを取得する
+#### curlコマンド
+- ユーザープロフィールを取得する
 
 ```
 curl -v -X GET https://api.line.me/v2/profile -H 'Authorization: Bearer {access token}'
@@ -72,7 +132,7 @@ curl -v -X GET https://api.line.me/v2/profile -H 'Authorization: Bearer {access 
 
 参考： https://developers.line.biz/ja/reference/social-api/#get-user-profile
 
-#### アクセストークンの有効性を検証する
+- アクセストークンの有効性を検証する
 
 今回は利用していませんがアクセストークンが有効かも判定することができます。
 
@@ -82,8 +142,101 @@ curl -v -X GET https://api.line.me/v2/profile -H 'Authorization: Bearer {access 
 
 参考： https://developers.line.biz/ja/reference/social-api/#verify-access-token
 
-具体的な実装が興味ある方は下記のコードを参照ください。
-- LIFF Profileについて
-https://github.com/gotokatsuya/microcms-liff-handson-project/blob/master/api/liff_profile.rb
-- MicroCMSについて
-https://github.com/gotokatsuya/microcms-liff-handson-project/blob/master/api/micro_cms.rb
+#### ProfileのAPIのRuby実装
+`api/liff_profile.rb` に以下のコードを追記します。
+
+```ruby
+require 'net/http'
+require 'uri'
+
+class LiffProfile
+  def initialize(access_token)
+    @access_token = access_token
+  end
+
+  def get_profile
+    uri = URI.parse("https://api.line.me/v2/profile")
+    request = Net::HTTP::Get.new(uri)
+
+    request["Authorization"] = "Bearer #{@access_token}"
+
+    req_options = {
+        use_ssl: uri.scheme == "https",
+    }
+
+    response = Net::HTTP.start(uri.hostname, uri.port, req_options) do |http|
+      http.use_ssl = true
+      http.request(request)
+    end
+
+    JSON.parse(response.body)
+  end
+end
+```
+
+### APIサーバー <-> microCMSについて
+`api/micro_cms.rb` に以下のコードを追記します。
+GETとPOSTを実行します。
+
+```ruby
+require 'net/http'
+require 'uri'
+require 'json'
+
+class MicroCms
+  # get contents
+  # @params [Integer] offset
+  # @params [Integer] limit
+  def get_contents(offset: 0, limit: 50)
+    uri = URI.parse("https://microcms-liff.microcms.io/api/v1/posts")
+    uri.query = URI.encode_www_form({
+      offset: offset,
+      limit: limit,
+      fields: %i[id userName userPictureUrl text].join(',')
+    })
+    request = Net::HTTP::Get.new(uri)
+    request["X-Api-Key"] = ENV["MICRO_CMS_READ_API_KEY"]
+
+    req_options = {
+      use_ssl: uri.scheme == "https",
+    }
+
+    response = Net::HTTP.start(uri.hostname, uri.port, req_options) do |http|
+      http.request(request)
+    end
+
+    JSON.parse(response.body)['contents']
+  end
+
+  # create new content
+  #
+  # @param [String] text
+  # @param [String] user_name
+  # @param [String] user_picture_url
+  # @return [Array<String, nil>] when success [id, nil], when failed [nil, error_message]
+  def create_content(text:, user_name:, user_picture_url:)
+    uri = URI.parse("https://microcms-liff.microcms.io/api/v1/posts")
+    request = Net::HTTP::Post.new(uri)
+    request.content_type = "application/json"
+    request["X-Write-Api-Key"] = ENV["MICRO_CMS_WRITE_API_KEY"]
+
+    request.body = JSON.dump({
+      "text" => text,
+      "userName" => user_name,
+      "userPictureUrl" => user_picture_url
+    })
+
+    req_options = {
+      use_ssl: uri.scheme == "https",
+    }
+
+    response = Net::HTTP.start(uri.hostname, uri.port, req_options) do |http|
+      http.request(request)
+    end
+
+    [JSON.parse(response.body)['id'], JSON.parse(response.body)['message']]
+  end
+end
+```
+
+## GCPにデプロイします
