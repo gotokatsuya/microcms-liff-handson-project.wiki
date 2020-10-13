@@ -25,31 +25,46 @@ LINE Front-end Framework（LIFF）は、LINEが提供するウェブアプリの
 <img width="300" src="https://user-images.githubusercontent.com/5179593/95741491-4cb7b600-0cc9-11eb-914f-a42605500f1c.png" />
 
 
-# LIFF開発環境の構築
+# 開発環境の構築
 
 ## はじめに
 
-最終的なアウトプットをGithubに上げています。クローンしておいてください。
-
-```
-$ git clone git@github.com:gotokatsuya/microcms-liff-handson-project.git
-```
-
-
-## LINEプロバイダーとチャネルを作成
+### LINEプロバイダーとチャネルを作成する
 
 事前準備でお願いしていた箇所になるので、スキップします。
 
 https://developers.line.biz/ja/docs/liff/getting-started/
 
+### コードについて
 
-## Nuxt.js * Typescriptの環境をセットアップ
+最終的なアウトプットをGithubに上げています。全体的なコードを確認したい方はクローンしておいてください。
+
+```
+$ git clone git@github.com:gotokatsuya/microcms-liff-handson-project.git
+```
+
+## Nuxt.js * Typescriptの環境をセットアップする
+
+### 作業用フォルダの作成とnpmの初期設定
+
+```
+$ mkdir microcms-liff-handson-project
+$ cd microcms-liff-handson-project
+$ mkdir web
+$ cd web
+$ npm init
+```
+
+### Nuxt.js * Typescriptのセットアップ
+
+公式サイトのガイドに従って進めていきます。
 
 https://typescript.nuxtjs.org/ja/guide/setup.html
 
-## アプリのタイトルを設定する
 
-```nuxt.config.js
+## `nuxt.config.js`でタイトルとViewportを設定する
+
+```js
 export default {
   head: {
     title: 'microcms-liff',
@@ -60,11 +75,11 @@ export default {
 }
 ```
 
-## SSRを無効にする
+## `nuxt.config.js`でSSRを無効にする
 
 SSRを有効化しているとliffがうまくワークしない（Windowオブジェクト前提で動いてるためSSRでは動かない）
 
-```nuxt.config.js
+```js
 export default {
   ssr: false,
 }
@@ -77,17 +92,36 @@ $ npm i @line/liff
 ```
 
 
-## LIFFを初期化する
+## LIFFのセットアップ
 
 ### ストアの設定をする
 
-https://typescript.nuxtjs.org/ja/cookbook/store.html#クラスベース
-
-* Vuexについて
+Vuexについて簡単に説明します。
 https://vuex.vuejs.org/ja/
+
+設定は公式サイトのガイドに従って進めていきます。
+https://typescript.nuxtjs.org/ja/cookbook/store.html#クラスベース
 
 
 ### LIFFを初期化する
+
+
+### LIFFで取得できるユーザーの型を作成する
+
+https://developers.line.biz/ja/reference/liff/#get-profile
+
+```
+$ vim types/line.ts
+```
+
+```ts
+export type User = {
+  pictureUrl: string
+  name: string
+}
+```
+
+### LIFF用のストアを作成する
 
 ```
 $ vim store/line.ts
@@ -178,7 +212,7 @@ export function initializeAxios(axiosInstance: NuxtAxiosInstance) {
 export { $axios }
 ```
 
-### Nuxt.jsのプラグインとして追加する
+### プラグインを作成する
 
 ```
 $ vim plugins/axios.ts
@@ -195,9 +229,7 @@ const accessor: Plugin = ({ $axios }) => {
 export default accessor
 ```
 
-```
-$ vim nuxt.config.js
-```
+### nuxt.config.jsにプラグインとして追加
 
 ```js
 plugins: [
@@ -206,6 +238,23 @@ plugins: [
 ```
 
 ## コンテンツを取得する
+
+### APIサーバーで取得できるコンテンツの型を作成する
+
+```
+$ vim types/content.ts
+```
+
+```ts
+export type Content = {
+  id: string
+  userPictureUrl: string
+  userName: string
+  text: string
+}
+```
+
+### コンテンツ用のストアを作成する
 
 ```
 $ vim store/content.ts
@@ -264,6 +313,8 @@ https://www.antdv.com
 $ npm i ant-design-vue
 ```
 
+## プラグインを作成
+
 ```
 $ vim plugins/ant-design-vue.js
 ```
@@ -276,9 +327,9 @@ import 'ant-design-vue/dist/antd.css'
 Vue.use(Antd)
 ```
 
-```
-$ vim nuxt.config.js
-```
+
+## nuxt.config.jsにプラグインとして追加
+
 
 ```js
 plugins: [
@@ -290,10 +341,79 @@ plugins: [
 ## リストに表示する
 
 ```
-$ vim pages/index.ts
+$ vim pages/index.vue
 ```
 
-```ts
+```vue
+<template>
+  <div>
+    <div v-if="loading" class="loading">
+      <a-spin size="large" />
+    </div>
+    <div v-else>
+      <div class="contents-list">
+        <a-list size="large" bordered :data-source="contents">
+          <a-list-item slot="renderItem" slot-scope="item" class="Item">
+            <a-list-item-meta class="Item Meta" :description="item.text">
+              <div slot="title">
+                {{ item.userName }}
+              </div>
+              <a-avatar slot="avatar" :src="item.userPictureUrl" />
+            </a-list-item-meta>
+          </a-list-item>
+        </a-list>
+      </div>
+      <div v-if="refreshButtonState" class="contents-head-fixed">
+        <a-button type="primary" @click="refreshContents">
+          再読み込み
+        </a-button>
+      </div>
+      <div class="contents-foot-fixed">
+        <a-button
+          type="primary"
+          size="large"
+          shape="circle"
+          icon="plus"
+          @click="toPostContent"
+        />
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.loading {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.contents-head-fixed {
+  z-index: 100;
+  position: fixed;
+  width: 100%;
+  left: 0;
+  top: 0;
+  background: transparent;
+  padding-top: 20px;
+  text-align: center;
+}
+
+.contents-foot-fixed {
+  z-index: 100;
+  position: fixed;
+  width: 100%;
+  left: 0;
+  bottom: 0;
+  background: transparent;
+  padding-right: 20px;
+  padding-bottom: 40px;
+  text-align: right;
+}
+</style>
+
+<script lang="ts">
 import Vue from 'vue'
 import { lineStore, contentStore } from '~/store'
 
@@ -350,51 +470,112 @@ export default Vue.extend({
     }
   }
 })
+</script>
+
 ```
 
-```html
+
+## 投稿する画面
+
+```
+$ vim pages/post.vue
+```
+
+```vue
 <template>
   <div>
-    <div v-if="loading" class="loading">
-      <a-spin size="large" />
+    <div class="post-content-head">
+      <a-button type="primary" :loading="loading" @click="postContent">
+        投稿する
+      </a-button>
     </div>
-    <div v-else>
-      <div class="contents-list">
-        <a-list size="large" bordered :data-source="contents">
-          <a-list-item slot="renderItem" slot-scope="item" class="Item">
-            <a-list-item-meta class="Item Meta" :description="item.text">
-              <div slot="title">
-                {{ item.userName }}
-              </div>
-              <a-avatar slot="avatar" :src="item.userPictureUrl" />
-            </a-list-item-meta>
-          </a-list-item>
-        </a-list>
+    <div class="post-content-body">
+      <div>
+        <a-avatar slot="avatar" :src="user.pictureUrl" />
       </div>
-      <div v-if="refreshButtonState" class="contents-head-fixed">
-        <a-button type="primary" @click="refreshContents">
-          再読み込み
-        </a-button>
-      </div>
-      <div class="contents-foot-fixed">
-        <a-button
-          type="primary"
-          size="large"
-          shape="circle"
-          icon="plus"
-          @click="toPostContent"
-        />
-      </div>
+      <a-textarea
+        style="margin-left: 12px"
+        size="large"
+        placeholder="テキスト入力してください"
+        :rows="4"
+        :max-length="140"
+        @change="onChangeText"
+      />
     </div>
   </div>
 </template>
+
+<style scoped>
+.post-content-head {
+  text-align: right;
+  padding: 16px;
+}
+
+.post-content-body {
+  display: flex;
+  padding: 16px;
+  padding-top: 0;
+}
+</style>
+
+<script lang="ts">
+
+import Vue from 'vue'
+import { lineStore, contentStore } from '~/store'
+
+export default Vue.extend({
+  data () {
+    return {
+      loading: false,
+      text: ''
+    }
+  },
+  computed: {
+    user () {
+      return lineStore.user
+    }
+  },
+  methods: {
+    onChangeText (e: any) {
+      this.text = e.target.value
+    },
+    async postContent () {
+      if (this.text === '') {
+        alert('テキストを入力してください')
+        return
+      }
+      if (this.text.length > 140) {
+        alert('140文字以上は入力できません')
+        return
+      }
+      try {
+        this.loading = true
+        await contentStore.post(this.text)
+        this.$router.back()
+      } catch (e) {
+        alert(e.message ? e.message : 'エラーが発生しました')
+      } finally {
+        this.loading = false
+      }
+    }
+  }
+})
+</script>
 ```
 
 # 開発ツールを入れる
 
+https://github.com/Tencent/vConsole
+
+<img width="178" alt="スクリーンショット 2020-10-13 11 09 38" src="https://user-images.githubusercontent.com/5179593/95807251-a4dfce00-0d44-11eb-8a4d-a684126ec5dc.png">
+<img width="300" alt="スクリーンショット 2020-10-13 11 35 45" src="https://user-images.githubusercontent.com/5179593/95808811-43b9f980-0d48-11eb-803b-8cf5ec87e5ed.png">
+
+
 ```
 $ npm i vconsole
 ```
+
+## プラグインを作成
 
 ```
 $ vim plugins/vconsole.ts
@@ -411,9 +592,7 @@ const vc: Plugin = (ctx, inject) => {
 export default vc
 ```
 
-```
-$ vim nuxt.config.js
-```
+## nuxt.config.jsにプラグインとして追加
 
 ```js
 plugins: [
@@ -434,7 +613,7 @@ LINE Developersコンソールで、LIFFアプリを追加するLINEログイン
 
 * LIFFアプリをチャネルに追加する https://developers.line.biz/ja/docs/liff/registering-liff-apps/#registering-liff-app
 
-## nuxt.config.jsの`env`に`liffIdを追加する
+## nuxt.config.js の `env`に`liffId`を追加する
 
 発行されたliffIdを環境変数として追加します。
 
