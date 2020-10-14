@@ -1,10 +1,10 @@
 # GCP とは
 
-Google Cloud Platform（GCP） とは、Google がクラウド上で提供するサービス群の総称です。
+Google Cloud Platform（GCP） とは、Google がクラウド上で提供するサービス群の総称。
 
-Google 社内で使われているものと同じテクノロジーやインフラを使用して、お客様のインフラ環境をクラウド化できます。
+Google 社内で使われているものと同じテクノロジーやインフラを使用して、お客様のインフラ環境をクラウド化出来る。
 
-基本的な構成要素が初めから各種サービスとして用意されているため、それらを使用してすばやく開発を行うことができます。
+基本的な構成要素が初めから各種サービスとして用意されているため、それらを使用してすばやく開発を行うことが出来る。
 
 # 今回使用する主なコンポーネント
 
@@ -22,28 +22,40 @@ Google 社内で使われているものと同じテクノロジーやインフ�
 
 ## GAE を使う利点
 
-+ サーバレスのメリット
-  + スケールアウト・スケールイン
-+ 他のGCPのserviceと組み合わせることでより柔軟にサービスを展開できる
++ GCP のサービスの中でも古参のサービスであり、高い実績がある
++ サービス展開のしやすさ
++ スケールアウト・スケールインの手軽さと速さ
++ 他の GCP のサービスと組み合わせることでより柔軟にサービスを展開できる
   + IAP
-  + Armor
-
 
 ## 2種類の GAE
 
 GAE には Standard Environment / Flexible Environment があり、サービスの要件や環境によって使い分けることが出来る
 
++ App Engine 環境の選択
+  + https://cloud.google.com/appengine/docs/the-appengine-environments
+
 ### Standard Environment
 
-+ ランタイム環境
-  + Google 内部サービスでカスタム コンテナが稼働
++ 使用出来るプログラミング言語は Flexible Environment よりは限定される
+  + Python 2.7、Python 3.7、Python 3.8
+  + Java 8、Java 11
+  + Node.js 8、Node.js 10、Node.js 12
+  + PHP 5.5、PHP 7.2、PHP 7.3、PHP 7.4（ベータ版）
+  + Ruby 2.5、Ruby 2.6（ベータ版）、Ruby 2.7（ベータ版）
+  + Go 1.11、Go 1.12、Go 1.13、Go 1.14
++ 超低コストを実現することが出来る
+  + 0 スケールが可能
++ スケールアウトも即座に行えるため、急激なトラフィック増加にも耐えることが出来る
 
 
 ### Flexible Environment
 
-+ ランタイム環境
-  + Compute Engine VM で Docker コンテナが稼働
-
++ 使用出来るプログラミング言語
+  + Python、Java、Node.js、Go、Ruby、PHP、.NET のいずれかのバージョン
+  + Docker コンテナで実行できる状態のもの
++ 実際は裏で VM instance を起動しているため、そのコストは最低でもかかる
++ アプリケーションのデプロイもそれなりに時間がかかる
 
 ## バージョニング
 
