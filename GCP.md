@@ -109,4 +109,5 @@ https://www.youtube.com/watch?v=yFmfU8cDHdM&t=2325s
 
 ```
 git clone https://github.com/gotokatsuya/microcms-liff-handson-project.git
+cd microcms-liff-handson-project
 ```
