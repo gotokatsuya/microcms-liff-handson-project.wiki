@@ -11,6 +11,8 @@ Google 社内で使われているものと同じテクノロジーやインフ�
 + Google App Engine(以下、 GAE)
   + https://cloud.google.com/appengine
 
+![gcp-series01_02-2](https://user-images.githubusercontent.com/4188511/95956522-637d1a80-0e39-11eb-960e-938a809fd2a9.png)
+
 # GAE について
 
 ## GAE とは
@@ -73,4 +75,16 @@ GAE には Standard Environment / Flexible Environment があり、サービス�
 
 + カスタムドメイン
 + 独自の Firewall
-+ IAP や Cloud Armor
+
+# Cloud Shell について
+
+https://cloud.google.com/shell
+
+ブラウザ上から(一時的に利用出来る)コマンドラインの実行環境を利用することが出来る
+
+GCP との認証機構を簡易化してくれたり、常に最新の gcloud コマンドを利用することが出来る
+
+あくまで一時的に使用するリソースのため、機能に制限がある
+
+
+
