@@ -1,5 +1,7 @@
 # GCP とは
 
+![social-icon-google-cloud-1200-630 (1)](https://user-images.githubusercontent.com/4188511/95957513-c4592280-0e3a-11eb-86b1-56f23d6c0261.png)
+
 Google Cloud Platform（GCP） とは、Google がクラウド上で提供するサービス群の総称。
 
 Google 社内で使われているものと同じテクノロジーやインフラを使用して、お客様のインフラ環境をクラウド化出来る。
