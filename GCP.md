@@ -26,7 +26,7 @@ Google 社内で使われているものと同じテクノロジーやインフ�
 + サービス展開のしやすさ
 + スケールアウト・スケールインの手軽さと速さ
 + 他の GCP のサービスと組み合わせることでより柔軟にサービスを展開できる
-  + IAP
+  + Cloud SQL, Cloud Storage, BigQuery, Identity-Aware Proxy(IAP``)
 
 ## 2種類の GAE
 
