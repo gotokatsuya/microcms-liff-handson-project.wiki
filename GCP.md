@@ -89,5 +89,24 @@ GCP との認証機構を簡易化してくれたり、常に最新の gcloud �
 
 あくまで一時的に使用するリソースのため、機能に制限がある
 
+# ハンズオンでの準備
 
+## 1. GCP の開設とGCP無料トライアルの申し込み
 
+https://www.youtube.com/watch?v=yFmfU8cDHdM&t=2325s
+
+## 2. Cloud Shell 上に、ソースコードを取得する
+
++ https://console.cloud.google.com/ を開き、自分の GCP プロジェクトを開き、右上の赤枠をクリック
+
+![img01](https://user-images.githubusercontent.com/4188511/95962854-e1ddba80-0e41-11eb-9fc2-3da5dbdb34e1.png)
+
++ ブラウザの下方に Cloud Shell が起動する
+
+![img02](https://user-images.githubusercontent.com/4188511/95962896-f15d0380-0e41-11eb-9c10-647b681c4773.png)
+
++ ハンズオンのソースコードを取得する
+
+```
+git clone https://github.com/gotokatsuya/microcms-liff-handson-project.git
+```
