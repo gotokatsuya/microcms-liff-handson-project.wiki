@@ -9,6 +9,7 @@ Google 社内で使われているものと同じテクノロジーやインフ�
 # 今回使用する主なコンポーネント
 
 + Google App Engine(以下、 GAE)
+  + https://cloud.google.com/appengine
 
 # GAE について
 
