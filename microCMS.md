@@ -178,6 +178,8 @@ end
 `api/micro_cms.rb` に以下のコードを追記します。
 GETとPOSTを実行します。
 
+microCMSのURLを変更するのを忘れないでください。
+
 ```ruby
 require 'net/http'
 require 'uri'
