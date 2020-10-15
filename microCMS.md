@@ -247,7 +247,9 @@ end
 $ gcloud app deploy app.yaml
 ```
 
-# サービスを分けているので、dispatch.yamlを反映する
+# dispatch.yamlを反映する
+
+`~/api`をへの通信はバックエンドサービスに流れるように設定します。
 
 https://github.com/gotokatsuya/microcms-liff-handson-project/wiki/GCP#複数の種類のデプロイ--service
 
