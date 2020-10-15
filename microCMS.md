@@ -89,6 +89,31 @@ $ mkdir api
 $ cd api
 ```
 
+#### Gemfileを作成します。
+```
+$ vim Gemfile
+```
+
+```
+source 'https://rubygems.org'
+
+gem 'puma'
+gem 'sinatra'
+gem 'sinatra-contrib'
+gem 'line-bot-api'
+```
+
+#### config.ru を作成します。
+
+```
+vim coufig.ru
+```
+
+```
+require './app'
+run Sinatra::Application
+```
+
 ### APIサーバー
 `api/app.rb` に以下のコードを追記します。
 
