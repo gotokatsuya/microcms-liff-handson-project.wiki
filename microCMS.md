@@ -80,6 +80,15 @@ X-API-KEY を MICRO_CMS_READ_API_KEY に、X-WRITE-API-KEY を MICRO_CMS_WRITE_A
 
 <img src=https://user-images.githubusercontent.com/8898432/95680775-e4a89780-0c16-11eb-954f-8cc2baad0968.png width=600px>
 
+### apiディレクトリ の作成
+
+cloneせずに作成されている方はmkdirからディレクトリ を作ってください。
+
+```
+$ mkdir api
+$ cd api
+```
+
 ### APIサーバー
 `api/app.rb` に以下のコードを追記します。
 
