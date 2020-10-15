@@ -245,4 +245,5 @@ end
 
 ```
 $ gcloud app deploy app.yaml
+$ cd ../proxy && gcloud app deploy dispatch.yaml
 ```
