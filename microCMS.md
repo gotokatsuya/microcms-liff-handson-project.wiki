@@ -245,5 +245,13 @@ end
 
 ```
 $ gcloud app deploy app.yaml
-$ cd ../proxy && gcloud app deploy dispatch.yaml
+```
+
+# サービスを分けているので、dispatch.yamlを反映する
+
+https://github.com/gotokatsuya/microcms-liff-handson-project/wiki/GCP#複数の種類のデプロイ--service
+
+```
+$ cd proxy 
+$ gcloud app deploy dispatch.yaml
 ```
